@@ -21,7 +21,7 @@ type Prompt = RenderInput<'AbovePrompt'>
 type Kit = Elements[Prompt['surface']]
 
 type RowView = {
-  /** Draws the two modules, absent where the app cannot. */
+  /** Lays the two modules over a name, absent where the app cannot. */
   Client: Elements['desktop']['Client'] | undefined
   at: number
   isTerminal: boolean
@@ -32,7 +32,7 @@ type RowView = {
   actions: Actions
 }
 
-// True once the app could not draw the two modules, to go on with plain buttons.
+// True once the app could not run the two modules, to go on without them.
 let hasNameFailed = false
 
 export async function noteNameFault($: EngineInterface, element: string, reason: string) {
@@ -92,16 +92,17 @@ const nameOf = (kit: Kit, entry: Entry, view: RowView) => {
 
   return (
     <Box key={`label:${entry.id}`} width={hasLines ? '32%' : undefined} minWidth={0} flexGrow={hasLines ? 0 : 1} flexShrink={hasLines ? 0 : 1}>
-      {Client !== undefined ? (
-        <Client key={`name:${entry.id}`} module="./name.tsx" props={{ id: entry.id, title: entry.title }} width="100%" />
-      ) : (
-        <Box flexGrow={1} minWidth={0} overflow="hidden">
-          <Button key={`open:${entry.id}`} label={`Open ${entry.title}`} plain onPress={() => actions.open(entry)}>
-            {isTerminal ? name : <Box>{name}</Box>}
-          </Button>
+      <Box flexGrow={1} minWidth={0} overflow="hidden">
+        <Button key={`open:${entry.id}`} label={`Open ${entry.title}`} plain onPress={() => actions.open(entry)}>
+          {isTerminal ? name : <Box>{name}</Box>}
+        </Button>
+      </Box>
+      {Client === undefined && isCut && cardOf(kit, entry, view)}
+      {Client !== undefined && (
+        <Box key={`rest:${entry.id}`} position="absolute" top={0} left={0} right={0} bottom={0} flexDirection="column">
+          <Client key={`name:${entry.id}`} module="./name.tsx" props={null} flexGrow={1} />
         </Box>
       )}
-      {Client === undefined && isCut && cardOf(kit, entry, view)}
       {Client !== undefined && hoveredId === entry.id && (
         <Box key={`over:${entry.id}`} position="absolute" top={0} left={0} right={0} bottom={0} flexDirection="column">
           <Client key={`cover:${entry.id}`} module="./cover.tsx" props={null} flexGrow={1} />

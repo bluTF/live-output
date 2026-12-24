@@ -32,7 +32,7 @@ describe('watchers and silence', () => {
     world.print('b1.output', 'up\n')
     await world.clock.advance(120_000)
     const row = await $.ui.mount(ROW)
-    expect(await row.find({ type: 'Text', text: 'My server', in: 'name:a' })).toBeDefined()
+    expect(await row.find({ type: 'Text', text: 'My server' })).toBeDefined()
     expect(await row.find({ type: 'Text', text: 'up' })).toBeDefined()
     expect((await row.find({ type: 'Text', text: '●' }))?.props['color']).toBe('inactive')
     await row.unmount()

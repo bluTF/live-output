@@ -113,6 +113,21 @@ describe('rows above the prompt', () => {
     await row.unmount()
   })
 
+  test('the name does not wait for its hover layer, which passes a click on', async ($, on) => {
+    const world = worldOf($, on)
+    await world.run('a')
+    world.print('b1.output', 'x\n')
+    await world.clock.advance(2000)
+    const row = await $.ui.mount(ROW)
+    // Without 'in' this finds only what the row draws, not what a module does.
+    expect(await row.find({ type: 'Text', text: /^Job a$/ })).toBeDefined()
+    expect(await row.find({ type: 'Text', in: 'name:a' })).toBeUndefined()
+
+    await row.pointer({ type: 'up', x: 1, y: 0, button: 'left', in: 'name:a' })
+    expect(world.panes.opened).toBe(1)
+    await row.unmount()
+  })
+
   test('without the pointer modules the names are plain buttons', async ($, on) => {
     const world = worldOf($, on)
     await world.run('a')
