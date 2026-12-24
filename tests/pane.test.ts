@@ -1,6 +1,15 @@
+import type { On } from 'claude-code'
 import { describe, expect, test } from 'claude-code/testing'
+import type { Engine } from 'claude-code/testing'
 
 import { done, PANE, ROW, worldOf } from './world'
+
+const startSession = async ($: Engine, on: On) => {
+  on('ui.panes', () => ({ value: [] }))
+  on('command.register', (_, e) => ({ value: { command: e.name } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+}
 
 describe('side panel', () => {
   test('a streaming command opens the section and leaves 5 seconds after a clean exit', async ($, on) => {
@@ -158,10 +167,7 @@ describe('side panel', () => {
 
   test('the picked wrapping holds in the next session', async ($, on) => {
     const world = worldOf($, on, { isWrapped: true })
-    on('ui.panes', () => ({ value: [] }))
-    on('command.register', (_, e) => ({ value: { command: e.name } }))
-    on('session.start', (_, e) => ({ cwd: e.cwd }))
-    await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+    await startSession($, on)
     await world.live('panel')
     await world.run('a')
     world.print('b1.output', 'x\n')
@@ -169,5 +175,54 @@ describe('side panel', () => {
     const pane = await $.ui.mount(PANE)
     expect((await pane.find({ key: 'wrap' }))?.text).toBe('Unwrap')
     await pane.unmount()
+  })
+
+  test('a picked layout is saved, turning it off is not', async ($, on) => {
+    const world = worldOf($, on)
+    await world.live('panel')
+    expect(world.stored).toEqual({ layout: 'panel' })
+    await world.live('')
+    expect(world.stored).toEqual({ layout: 'panel' })
+    await world.live('row')
+    expect(world.stored).toEqual({ layout: 'row' })
+  })
+
+  test('the picked layout holds in the next session', async ($, on) => {
+    const world = worldOf($, on, { layout: 'panel' })
+    await startSession($, on)
+    await world.run('a')
+    world.print('b1.output', 'x\n')
+    await world.clock.advance(2000)
+    expect(world.panes.opened).toBe(1)
+    expect(await world.rowsOf()).toEqual({})
+  })
+
+  test('a saved layout that does not exist leaves the rows', async ($, on) => {
+    const world = worldOf($, on, { layout: 'card' })
+    await startSession($, on)
+    await world.run('a')
+    world.print('b1.output', 'x\n')
+    await world.clock.advance(2000)
+    expect(world.panes.opened).toBe(0)
+    expect(Object.keys(await world.rowsOf())).toEqual(['a'])
+  })
+
+  test('what was picked is loaded again after /clear, /resume and /branch', async ($, on) => {
+    const world = worldOf($, on)
+    on('classic.SessionStart', () => ({}))
+    await startSession($, on)
+    for (const source of ['clear', 'resume', 'fork'] as const) {
+      // The engine empties '$.state' there, so the store is what is left.
+      world.stored['layout'] = source === 'resume' ? 'row' : 'panel'
+      world.stored['isWrapped'] = source !== 'resume'
+      await $.classic.SessionStart({ source })
+      const pane = await $.ui.mount(PANE)
+      expect((await pane.find({ key: 'wrap' }))?.text).toBe(source === 'resume' ? 'Wrap' : 'Unwrap')
+      await pane.unmount()
+    }
+    await world.run('a')
+    world.print('b1.output', 'x\n')
+    await world.clock.advance(2000)
+    expect(world.panes.opened).toBe(1)
   })
 })

@@ -3,12 +3,12 @@ import type { Elements, EngineInterface, RenderInput } from 'claude-code'
 
 import type { Entry } from '../types'
 import { newestOf, totalOf } from './counters'
+import { readLayout } from './settings'
 import {
   readEntries,
   readHovered,
   readIsOff,
   readIsUnfolded,
-  readLayout,
   readNow,
   updateHovered,
   updateIsUnfolded,

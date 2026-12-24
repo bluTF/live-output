@@ -47,10 +47,12 @@ Both use the same settings, so installing it once per computer is enough.
 ## Usage
 
 ```
-/live          turn it off or on
+/live          turn it off or on for this session
 /live row      rows above the prompt (default)
 /live panel    everything in the side panel
 ```
+
+The layout you pick is remembered for new sessions.
 
 ## Good to know
 

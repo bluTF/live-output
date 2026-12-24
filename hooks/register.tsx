@@ -10,7 +10,8 @@ import { clearAll, closedByPerson, dismiss, findOpenPane, showOnly } from './pan
 import { drawPanel } from './panel'
 import { drawRows, hearName, noteNameFault } from './rows'
 import { noteScroll } from './scrolling'
-import { loadIsWrapped, readEntries } from './state'
+import { hasStreamInstruction, loadSettings } from './settings'
+import { readEntries } from './state'
 import { beginCall, endCall, interruptCall } from './tool-call'
 import type { Actions } from './view'
 
@@ -33,7 +34,7 @@ export const register: Register = (on, options) => {
   on('session.start', async ($, e, next) => {
     await registerLive($)
     await findOpenPane($)
-    await loadIsWrapped($)
+    await loadSettings($)
     await skipOldFiles($)
     await dropUnmatchable($)
     if ((await readEntries($)).length > 0) start($)
@@ -41,9 +42,16 @@ export const register: Register = (on, options) => {
     return next(e)
   })
 
+  // These empty '$.state' without a new 'session.start'. '/branch' is the fork.
+  on('classic.SessionStart', { source: ['clear', 'resume', 'fork'] }, async ($, e, next) => {
+    await loadSettings($)
+
+    return next(e)
+  })
+
   on('command.run', { command: 'live' }, ($, e) => runLive($, e.args))
 
-  if (options['streamInstruction'] !== false) {
+  if (hasStreamInstruction(options)) {
     on('prompt.compose', async ($, e, next) => {
       const { sections } = await next(e)
 

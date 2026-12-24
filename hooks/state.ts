@@ -1,21 +1,20 @@
 // The engine follows an atom only in the file that defines it, so every read and
 // write goes through here. It follows '$' into another file only for function
-// declarations, which is why helpers that take '$' are written as those.
+// declarations, which is why helpers that take '$' are written as those. What
+// lasts beyond a session is in 'settings.ts'.
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface } from 'claude-code'
 
-import type { Entry, Layout } from '../types'
+import type { Entry } from '../types'
 
 const entries = atom({ plugin: 'live-output', key: 'entries' } as const, [], {
   shape: 'entries-1',
 })
 const now = atom({ plugin: 'live-output', key: 'now' } as const, 0)
 const isOff = atom({ plugin: 'live-output', key: 'isOff' } as const, false)
-const layout = atom({ plugin: 'live-output', key: 'layout' } as const, 'row')
 const opened = atom({ plugin: 'live-output', key: 'opened' } as const, '')
 const isUnfolded = atom({ plugin: 'live-output', key: 'isUnfolded' } as const, false)
 const hovered = atom({ plugin: 'live-output', key: 'hovered' } as const, '')
-const isWrapped = atom({ plugin: 'live-output', key: 'isWrapped' } as const, false)
 
 export function readEntries($: EngineInterface) {
   return read($, entries)
@@ -67,14 +66,6 @@ export function updateIsOff($: EngineInterface, next: (value: boolean) => boolea
   return update($, isOff, next)
 }
 
-export function readLayout($: EngineInterface) {
-  return read($, layout)
-}
-
-export function writeLayout($: EngineInterface, value: Layout) {
-  return update($, layout, () => value)
-}
-
 export function readOpened($: EngineInterface) {
   return read($, opened)
 }
@@ -97,21 +88,4 @@ export function readHovered($: EngineInterface) {
 
 export function updateHovered($: EngineInterface, next: (id: string) => string) {
   return update($, hovered, next)
-}
-
-export function readIsWrapped($: EngineInterface) {
-  return read($, isWrapped)
-}
-
-/** Takes over what was picked in an earlier session. */
-export async function loadIsWrapped($: EngineInterface) {
-  const kept = await $.store.get('isWrapped').catch(() => undefined)
-  await update($, isWrapped, value => (typeof kept === 'boolean' ? kept : value))
-}
-
-export async function toggleIsWrapped($: EngineInterface) {
-  const value = !(await read($, isWrapped))
-  await update($, isWrapped, () => value)
-  // Unsaved it still holds for this session.
-  await $.store.set('isWrapped', value).catch(() => undefined)
 }

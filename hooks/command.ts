@@ -1,11 +1,9 @@
 import type { EngineInterface } from 'claude-code'
 
-import type { Layout } from '../types'
 import { start } from './lifecycle'
 import { syncPane } from './pane'
-import { readIsOff, updateIsOff, writeLayout, writeOpened } from './state'
-
-const LAYOUTS: readonly Layout[] = ['row', 'panel']
+import { LAYOUTS, writeLayout } from './settings'
+import { readIsOff, updateIsOff, writeOpened } from './state'
 
 export async function registerLive($: EngineInterface) {
   await $.command.register({
@@ -16,7 +14,10 @@ export async function registerLive($: EngineInterface) {
   })
 }
 
-/** Without a layout it turns off or on, with one it turns on and shows that. */
+/**
+ * Without a layout it turns off or on for this session, with one it turns on and
+ * shows that, in later sessions too.
+ */
 export async function runLive($: EngineInterface, args: string) {
   const asked = args.trim().toLowerCase()
   const picked = LAYOUTS.find(one => one === asked)
