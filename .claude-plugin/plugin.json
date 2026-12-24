@@ -1,0 +1,19 @@
+{
+  "name": "live-output",
+  "version": "0.1.0",
+  "description": "See the output of Claude's running commands live, above the prompt and in the side panel",
+  "author": { "name": "bluTF" },
+  "homepage": "https://github.com/bluTF/live-output",
+  "repository": "https://github.com/bluTF/live-output",
+  "license": "MIT",
+  "keywords": ["mod", "live-output", "terminal", "progress", "background-tasks"],
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "streamInstruction": {
+      "type": "boolean",
+      "title": "Ask Claude to stream output",
+      "description": "Tells Claude to stream long commands instead of capturing them, to keep their real exit code and to mark servers and watchers",
+      "default": true
+    }
+  }
+}

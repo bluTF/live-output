@@ -1,0 +1,12 @@
+{
+  "name": "live-output",
+  "description": "Live output of running commands for Claude Code",
+  "owner": { "name": "bluTF" },
+  "plugins": [
+    {
+      "name": "live-output",
+      "source": "./",
+      "description": "See the output of Claude's running commands live, above the prompt and in the side panel"
+    }
+  ]
+}
